@@ -35,7 +35,11 @@ func TestSelection(t *testing.T) {
 	RunSpecs(t, "Selection Suite")
 }
 
-const testNamespace = "kubevirt"
+const (
+	testNamespace      = "kubevirt"
+	latencyMetric      = "kubevirt_vmi_storage_io_latency_seconds"
+	defaultMetricCount = 25
+)
 
 func indexes() selection.Indexes {
 	idx, err := selection.BuildIndexes(testNamespace)
@@ -67,6 +71,18 @@ var _ = Describe("Group registry", func() {
 	It("places every metric in a known group", func() {
 		Expect(metricIndex()).ToNot(BeEmpty())
 	})
+
+	DescribeTable("selects the block latency histogram independently of storage counters",
+		func(raw string, enabled bool) {
+			sel, err := selection.ForFlags(testNamespace, raw, "", "", groups.GroupDefaults)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(sel.Metrics[latencyMetric]).To(Equal(enabled))
+		},
+		Entry("by name", latencyMetric, true),
+		Entry("by group", string(groups.VMIStorageLatency), true),
+		Entry("excluded from defaults", "-"+string(groups.VMIStorageLatency), false),
+		Entry("storage counters only", string(groups.VMIStorage), false),
+	)
 
 	It("places every recording rule in a known group", func() {
 		Expect(recordingRuleIndex()).ToNot(BeEmpty())
@@ -125,6 +141,8 @@ var _ = Describe("Default selection", func() {
 			"kubevirt_vmi_guest_user_count",
 			// guest-os
 			"kubevirt_vmi_guest_os_info",
+			// vmi-storage-latency
+			latencyMetric,
 			// vmi-interfaces
 			"kubevirt_vmi_guest_interface_info",
 			// inventory
@@ -170,14 +188,14 @@ var _ = Describe("ForFlags", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.GroupDefaults)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(24))
+		Expect(sel.Metrics).To(HaveLen(defaultMetricCount))
 		Expect(sel.RecordingRules).To(HaveLen(3))
 		Expect(sel.Alerts).To(HaveLen(3))
 		Expect(sel.Empty).To(BeEmpty())
 
 		for _, g := range []groups.Name{
 			groups.GuestDrivers, groups.GuestAgent, groups.GuestOS,
-			groups.Inventory, groups.VMIInterfaces,
+			groups.Inventory, groups.VMIInterfaces, groups.VMIStorageLatency,
 		} {
 			Expect(sel.EnabledGroups).To(HaveKeyWithValue(g, true))
 		}
@@ -231,7 +249,7 @@ var _ = Describe("ForFlags with EveryGroup rule defaulting", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.EveryGroup)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(24))
+		Expect(sel.Metrics).To(HaveLen(defaultMetricCount))
 		Expect(sel.Metrics).ToNot(HaveKey("kubevirt_vmi_memory_resident_bytes"))
 	})
 

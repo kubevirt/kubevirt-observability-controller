@@ -50,7 +50,8 @@ const (
 	VMIDirtyRate Name = "vmi-dirty-rate"
 	VMIGPU       Name = "vmi-gpu"
 
-	VMIInterfaces Name = "vmi-interfaces"
+	VMIStorageLatency Name = "vmi-storage-latency"
+	VMIInterfaces     Name = "vmi-interfaces"
 
 	GuestAgent      Name = "guest-agent"
 	GuestFilesystem Name = "guest-filesystem"
@@ -161,6 +162,11 @@ var All = []Group{
 		Description: "Guest GPU utilization",
 	},
 
+	{
+		Name:        VMIStorageLatency,
+		Description: "Guest block device I/O latency histograms",
+		Default:     true,
+	},
 	{
 		Name:        VMIInterfaces,
 		Description: "Guest network interfaces and ordinal pod interface naming",

@@ -23,6 +23,8 @@ import (
 
 	"github.com/rhobs/operator-observability-toolkit/pkg/operatormetrics"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
+
+	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/metrics"
 )
 
 func RegisterCollector(cache *StatsCache, allowlist map[string]bool) error {
@@ -32,19 +34,34 @@ func RegisterCollector(cache *StatsCache, allowlist map[string]bool) error {
 	collector := vmStatsCollector(cache)
 
 	if allowlist == nil {
-		return operatormetrics.RegisterCollector(collector)
+		if err := operatormetrics.RegisterCollector(collector); err != nil {
+			return err
+		}
 	}
 
 	filtered := filterVMStatsCollector(collector, allowlist)
-	if filtered == nil {
-		return nil
+	if filtered != nil {
+		if err := operatormetrics.RegisterCollector(*filtered); err != nil {
+			return err
+		}
 	}
-	return operatormetrics.RegisterCollector(*filtered)
+	return metrics.RegisterCustomCollectors(
+		allowlist,
+		metrics.CustomCollector{
+			Metric:    blockIOLatencyMetric,
+			Collector: newBlockLatencyCollector(cache),
+		},
+	)
 }
 
 // AllMetrics returns every vmstats metric before filtering, so the selection
 // layer can read group membership without registering the collector.
 func AllMetrics() []operatormetrics.Metric {
+	return append(scalarMetrics(), blockIOLatencyMetric)
+}
+
+// The histogram is registered separately by its custom collector.
+func scalarMetrics() []operatormetrics.Metric {
 	return slices.Concat(
 		cpuMetricsList,
 		memoryMetricsList,
@@ -58,7 +75,7 @@ func AllMetrics() []operatormetrics.Metric {
 
 func vmStatsCollector(cache *StatsCache) operatormetrics.Collector {
 	return operatormetrics.Collector{
-		Metrics: AllMetrics(),
+		Metrics: scalarMetrics(),
 		CollectCallback: func() []operatormetrics.CollectorResult {
 			entries := cache.List()
 			if len(entries) == 0 {

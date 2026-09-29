@@ -121,8 +121,8 @@ the controller at startup.
 Resolution is logged once on startup:
 
 ```
-groups enabled  vmi-interfaces, guest-agent, guest-os, guest-drivers, inventory
-selection resolved  metrics=24 recordingRules=3 alerts=3
+groups enabled  vmi-storage-latency, vmi-interfaces, guest-agent, guest-os, guest-drivers, inventory
+selection resolved  metrics=25 recordingRules=3 alerts=3
 ```
 
 #### Replacing KubeVirt's monitoring

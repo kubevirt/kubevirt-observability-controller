@@ -36,7 +36,10 @@ import (
 )
 
 // Interface info source reported in VirtualMachineInstanceNetworkInterface,
-const infoSourceGuestAgent = "guest-agent"
+const (
+	infoSourceGuestAgent = "guest-agent"
+	virtLauncherApp      = "virt-launcher"
+)
 
 var (
 	VMIStatsCollector = operatormetrics.Collector{
@@ -232,7 +235,7 @@ func CollectVMIInfo(
 	preference := getVMIPreference(vmi)
 	kernelRelease, machineArch, name, versionID := GetGuestOSInfo(vmi)
 	machineType := getVMIMachine(vmi)
-	vmiPod := getVMIPod(vmi)
+	vmiPod := GetVMIPod(vmi)
 
 	return operatormetrics.CollectorResult{
 		Metric: vmiInfo,
@@ -256,7 +259,9 @@ func getVMIMachine(vmi *k6tv1.VirtualMachineInstance) string {
 	return ""
 }
 
-func getVMIPod(vmi *k6tv1.VirtualMachineInstance) string {
+// GetVMIPod returns the running virt-launcher pod on the VMI's current node,
+// or None while its pod metadata is unavailable.
+func GetVMIPod(vmi *k6tv1.VirtualMachineInstance) string {
 	idx := getIndexers()
 	if idx == nil || idx.KVPod == nil {
 		return None
@@ -275,7 +280,8 @@ func getVMIPod(vmi *k6tv1.VirtualMachineInstance) string {
 			continue
 		}
 
-		if pod.Labels["kubevirt.io/created-by"] == string(vmi.UID) &&
+		if pod.Labels[k6tv1.AppLabel] == virtLauncherApp &&
+			pod.Labels[k6tv1.CreatedByLabel] == string(vmi.UID) &&
 			pod.Status.Phase == k8sv1.PodRunning &&
 			vmi.Status.NodeName == pod.Spec.NodeName {
 			return pod.Name

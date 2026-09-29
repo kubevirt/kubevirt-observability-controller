@@ -23,13 +23,17 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/rhobs/operator-observability-toolkit/pkg/operatormetrics"
+
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	k6tv1 "kubevirt.io/api/core/v1"
+
+	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/metrics"
 )
 
 var _ = Describe("Collector", func() {
 	BeforeEach(func() {
 		Expect(operatormetrics.CleanRegistry()).To(Succeed())
+		DeferCleanup(func() { Expect(operatormetrics.CleanRegistry()).To(Succeed()) })
 	})
 
 	It("should register and collect metrics from cache", func() {
@@ -69,4 +73,21 @@ var _ = Describe("Collector", func() {
 		results := collector.CollectCallback()
 		Expect(results).To(BeEmpty())
 	})
+
+	DescribeTable("makes the histogram discoverable after registration", func(allowlist map[string]bool) {
+		Expect(RegisterCollector(NewStatsCache(), allowlist)).To(Succeed())
+		var found []operatormetrics.Metric
+		for _, metric := range metrics.ListMetrics() {
+			if metric.GetOpts().Name == blockIOLatencyMetricName {
+				found = append(found, metric)
+			}
+		}
+		Expect(found).To(HaveLen(1))
+		Expect(found[0].GetOpts().Help).To(Equal(blockIOLatencyMetricHelp))
+		Expect(found[0].GetType()).To(Equal(operatormetrics.HistogramType))
+		Expect(found[0].GetBaseType()).To(Equal(operatormetrics.HistogramType))
+	},
+		Entry("all metrics allowed", nil),
+		Entry("only the histogram allowed", map[string]bool{blockIOLatencyMetricName: true}),
+	)
 })
