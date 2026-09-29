@@ -27,6 +27,7 @@ import (
 	"github.com/rhobs/operator-observability-toolkit/pkg/operatormetrics"
 
 	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/metrics"
+	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/metrics/vmstats"
 	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/rules"
 )
 
@@ -49,6 +50,9 @@ type Output struct {
 
 func main() {
 	if err := metrics.SetupMetrics(nil, nil, nil); err != nil {
+		panic(err)
+	}
+	if err := vmstats.RegisterCollector(vmstats.NewStatsCache(), nil); err != nil {
 		panic(err)
 	}
 	if err := rules.SetupRules("", nil, nil); err != nil {

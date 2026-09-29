@@ -35,7 +35,10 @@ func TestSelection(t *testing.T) {
 	RunSpecs(t, "Selection Suite")
 }
 
-const testNamespace = "kubevirt"
+const (
+	testNamespace = "kubevirt"
+	latencyMetric = "kubevirt_vmi_storage_io_latency_seconds"
+)
 
 func indexes() selection.Indexes {
 	idx, err := selection.BuildIndexes(testNamespace)
@@ -67,6 +70,17 @@ var _ = Describe("Group registry", func() {
 	It("places every metric in a known group", func() {
 		Expect(metricIndex()).ToNot(BeEmpty())
 	})
+
+	DescribeTable("selects the block latency histogram with the storage counters",
+		func(raw string, enabled bool) {
+			sel, err := selection.ForFlags(testNamespace, raw, "", "", groups.GroupDefaults)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(sel.Metrics[latencyMetric]).To(Equal(enabled))
+		},
+		Entry("by name", latencyMetric, true),
+		Entry("by group", string(groups.VMIStorage), true),
+		Entry("excluded with the storage counters", "-"+string(groups.VMIStorage), false),
+	)
 
 	It("places every recording rule in a known group", func() {
 		Expect(recordingRuleIndex()).ToNot(BeEmpty())
@@ -212,6 +226,7 @@ var _ = Describe("Default selection", func() {
 			"kubevirt_vmi_storage_read_traffic_bytes_total",
 			"kubevirt_vmi_storage_write_times_seconds_total",
 			"kubevirt_vmi_storage_write_traffic_bytes_total",
+			latencyMetric,
 			// vmi-vcpu
 			"kubevirt_vmi_vcpu_delay_seconds_total",
 			"kubevirt_vmi_vcpu_seconds_total",
@@ -245,7 +260,7 @@ var _ = Describe("ForFlags", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.RuleDefaults)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(89))
+		Expect(sel.Metrics).To(HaveLen(90))
 		Expect(sel.RecordingRules).To(HaveLen(3))
 		Expect(sel.Alerts).To(HaveLen(3))
 		Expect(sel.Empty).To(BeEmpty())
@@ -309,8 +324,9 @@ var _ = Describe("ForFlags with EveryGroup rule defaulting", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.EveryGroup)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(89))
+		Expect(sel.Metrics).To(HaveLen(90))
 		Expect(sel.Metrics).To(HaveKey("kubevirt_vmi_memory_resident_bytes"))
+		Expect(sel.Metrics).To(HaveKey(latencyMetric))
 		Expect(sel.Metrics).To(HaveLen(len(metricIndex())))
 	})
 
