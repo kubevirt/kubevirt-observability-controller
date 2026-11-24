@@ -1161,3 +1161,104 @@ tests:
           name: vm-09
           volume_name: hotplug-pvc
           vm: vm-09
+
+  # A snapshot that is not ready moves from InProgress to Failed after 6m.
+  # The two series differ only in phase, so the alert aggregates the phase
+  # away: the 15m "for" timer must keep running across the transition and fire
+  # at 15m, not 21m. The vm label is the snapshot's source VM, not the
+  # snapshot name.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmsnapshot_info{namespace="test", name="snap-01", uid="uid-01", vm="vm-snap-01", phase="inprogress", ready_to_use="false"}
+      values: 1x5 stale
+    - series: kubevirt_vmsnapshot_info{namespace="test", name="snap-01", uid="uid-01", vm="vm-snap-01", phase="failed", ready_to_use="false"}
+      values: _x6 1x25
+    alert_rule_test:
+    - eval_time: 14m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts: []
+    - eval_time: 16m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts:
+      - exp_annotations:
+          summary: A VirtualMachineSnapshot has been unready and either failed or in progress for at least 15 minutes.
+          description: VirtualMachineSnapshot snap-01 of VirtualMachine vm-snap-01 in namespace test has been unready and either failed or in progress for at least 15 minutes.
+          runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineSnapshotFailed
+        exp_labels:
+          severity: warning
+          operator_health_impact: none
+          kubernetes_operator_part_of: kubevirt
+          kubernetes_operator_component: kubevirt
+          namespace: test
+          name: snap-01
+          uid: uid-01
+          vm: vm-snap-01
+
+  # A snapshot that is deleted and recreated under the same name after 10m.
+  # The replacement has a new uid, so it gets a fresh alert identity and
+  # must not inherit the first snapshot's pending "for" timer: it has been
+  # unready for only 10m at 20m, so no alert fires yet.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmsnapshot_info{namespace="test", name="snap-04", uid="uid-04a", vm="vm-snap-04", phase="inprogress", ready_to_use="false"}
+      values: 1x9 stale
+    - series: kubevirt_vmsnapshot_info{namespace="test", name="snap-04", uid="uid-04b", vm="vm-snap-04", phase="inprogress", ready_to_use="false"}
+      values: _x10 1x20
+    alert_rule_test:
+    - eval_time: 20m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts: []
+    - eval_time: 26m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts:
+      - exp_annotations:
+          summary: A VirtualMachineSnapshot has been unready and either failed or in progress for at least 15 minutes.
+          description: VirtualMachineSnapshot snap-04 of VirtualMachine vm-snap-04 in namespace test has been unready and either failed or in progress for at least 15 minutes.
+          runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineSnapshotFailed
+        exp_labels:
+          severity: warning
+          operator_health_impact: none
+          kubernetes_operator_part_of: kubevirt
+          kubernetes_operator_component: kubevirt
+          namespace: test
+          name: snap-04
+          uid: uid-04b
+          vm: vm-snap-04
+
+  # A snapshot that becomes ready before the 15m threshold must not alert.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmsnapshot_info{namespace="test", name="snap-02", uid="uid-02", vm="vm-snap-02", phase="inprogress", ready_to_use="false"}
+      values: 1x9 stale
+    - series: kubevirt_vmsnapshot_info{namespace="test", name="snap-02", uid="uid-02", vm="vm-snap-02", phase="succeeded", ready_to_use="true"}
+      values: _x10 1x30
+    alert_rule_test:
+    - eval_time: 14m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts: []
+    - eval_time: 20m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts: []
+    - eval_time: 30m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts: []
+
+  # A snapshot that is ready to use must not alert.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmsnapshot_info{namespace="test", name="snap-03", uid="uid-03", vm="vm-snap-03", phase="succeeded", ready_to_use="true"}
+      values: 1x30
+    alert_rule_test:
+    - eval_time: 20m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts: []
+
+  # A succeeded snapshot waiting for CSI readiness must not alert.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmsnapshot_info{namespace="test", name="snap-05", uid="uid-05", vm="vm-snap-05", phase="succeeded", ready_to_use="false"}
+      values: 1x30
+    alert_rule_test:
+    - eval_time: 30m
+      alertname: VirtualMachineSnapshotFailed
+      exp_alerts: []

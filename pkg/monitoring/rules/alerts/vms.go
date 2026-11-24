@@ -411,3 +411,35 @@ var vmiInterfaceAlerts = []promv1.Rule{
 		},
 	},
 }
+
+var vmSnapshotAlerts = []promv1.Rule{
+	{
+		Alert: "VirtualMachineSnapshotFailed",
+		// kubevirt_vmsnapshot_info already carries the real "vm" label (the
+		// snapshot's source VM), so this expression must not use withVMLabel:
+		// that would overwrite "vm" with the snapshot name.
+		//
+		// The max by drops the phase label, so a snapshot that moves from
+		// InProgress to Failed stays one series and the "for" timer is not
+		// reset by the phase transition. Keeping uid in the grouping gives
+		// a snapshot that is deleted and recreated under the same name a
+		// fresh alert identity, so the replacement does not inherit the
+		// pending "for" timer.
+		// A succeeded snapshot can still be waiting for CSI readiness.
+		Expr: intstr.FromString(
+			`max by (namespace, name, vm, uid) (` +
+				`kubevirt_vmsnapshot_info{phase=~"failed|inprogress",ready_to_use="false"}) == 1`,
+		),
+		For: ptr.To(promv1.Duration("15m")),
+		Annotations: map[string]string{
+			summaryAnnotationKey: "A VirtualMachineSnapshot has been unready and either failed or in progress " +
+				"for at least 15 minutes.",
+			descriptionAnnotationKey: "VirtualMachineSnapshot {{ $labels.name }} of VirtualMachine {{ $labels.vm }} " +
+				"in namespace {{ $labels.namespace }} has been unready and either failed or in progress for at least 15 minutes.",
+		},
+		Labels: map[string]string{
+			severityAlertLabelKey:        "warning",
+			operatorHealthImpactLabelKey: "none",
+		},
+	},
+}
