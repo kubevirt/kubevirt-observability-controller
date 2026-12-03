@@ -25,6 +25,8 @@ tests:
         eval_time: 61m
         exp_alerts:
           - exp_labels:
+              openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+              openshift_io_alert_rule_layer: namespace
               namespace: default
               name: vm-old
               vm: vm-old
@@ -69,6 +71,8 @@ tests:
         eval_time: 6m
         exp_alerts:
           - exp_labels:
+              openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+              openshift_io_alert_rule_layer: namespace
               namespace: default
               name: vm-ordinal
               vm: vm-ordinal
@@ -126,6 +130,8 @@ tests:
           summary: The VM's eviction strategy is set to Live Migration but the VM is not migratable
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMCannotBeEvicted
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -164,6 +170,8 @@ tests:
             last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/KubeVirtVMIExcessiveMigrations
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -181,6 +189,8 @@ tests:
             last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/KubeVirtVMIExcessiveMigrations
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -216,6 +226,8 @@ tests:
             last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/KubeVirtVMIExcessiveMigrations
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -247,6 +259,8 @@ tests:
           summary: Guest vCPU Queue within collection cycle > 10
           runbook_url: https://kubevirt.io/monitoring/runbooks/GuestVCPUQueueHighWarning
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -262,6 +276,8 @@ tests:
           summary: Guest vCPU Queue within collection cycle > 20
           runbook_url: https://kubevirt.io/monitoring/runbooks/GuestVCPUQueueHighCritical
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -307,6 +323,8 @@ tests:
             state for more than 10 minutes.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckInUnhealthyState
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -321,6 +339,8 @@ tests:
             state for more than 10 minutes.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckInUnhealthyState
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -335,6 +355,8 @@ tests:
             state for more than 10 minutes.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckInUnhealthyState
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -349,6 +371,8 @@ tests:
             state for more than 10 minutes.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckInUnhealthyState
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -363,6 +387,8 @@ tests:
             state for more than 10 minutes.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckInUnhealthyState
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -427,6 +453,8 @@ tests:
             on the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -443,6 +471,8 @@ tests:
             on the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -459,6 +489,8 @@ tests:
             on the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -475,6 +507,8 @@ tests:
             lifecycle on the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -529,6 +563,8 @@ tests:
             the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -545,6 +581,8 @@ tests:
             on the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -561,6 +599,8 @@ tests:
             on the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -577,6 +617,8 @@ tests:
             on the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -593,6 +635,8 @@ tests:
             on the target node.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineStuckOnNode
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -621,6 +665,8 @@ tests:
           summary: The VM's eviction strategy is set to Live Migration but the VM is not migratable
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMCannotBeEvicted
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -654,6 +700,8 @@ tests:
             above 85% (current: 86%).'
           runbook_url: https://kubevirt.io/monitoring/runbooks/GuestFilesystemAlmostOutOfSpace
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -689,6 +737,8 @@ tests:
             above 95% (current: 95%).'
           runbook_url: https://kubevirt.io/monitoring/runbooks/GuestFilesystemAlmostOutOfSpace
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -708,6 +758,8 @@ tests:
             above 95% (current: 96%).'
           runbook_url: https://kubevirt.io/monitoring/runbooks/GuestFilesystemAlmostOutOfSpace
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -818,6 +870,8 @@ tests:
             above 95% (current: 100%).'
           runbook_url: https://kubevirt.io/monitoring/runbooks/GuestFilesystemAlmostOutOfSpace
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -857,6 +911,8 @@ tests:
           summary: The VirtualMachine is under memory pressure (possible thrashing)
           runbook_url: https://kubevirt.io/monitoring/runbooks/KubeVirtVMGuestMemoryPressure
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -895,6 +951,8 @@ tests:
           summary: The VirtualMachine has low available memory without swap
           runbook_url: https://kubevirt.io/monitoring/runbooks/KubeVirtVMGuestMemoryAvailableLow
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: info
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -919,6 +977,8 @@ tests:
           description: The VM has experienced 6 non-recoverable guest OS panic(s) in the last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMNonRecoverableOSPanic
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -947,6 +1007,8 @@ tests:
           description: The VM has experienced 7 non-recoverable guest OS panic(s) in the last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMNonRecoverableOSPanic
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -979,6 +1041,8 @@ tests:
           description: The VM has experienced 6 non-recoverable guest OS panic(s) in the last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMNonRecoverableOSPanic
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -1028,6 +1092,8 @@ tests:
           description: The VM has experienced 6 non-recoverable guest OS panic(s) in the last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMNonRecoverableOSPanic
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -1057,6 +1123,8 @@ tests:
           description: The VM has experienced 10 non-recoverable guest OS panic(s) in the last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMNonRecoverableOSPanic
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -1087,6 +1155,8 @@ tests:
           description: The VM has experienced 6 non-recoverable guest OS panic(s) in the last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMNonRecoverableOSPanic
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -1115,6 +1185,8 @@ tests:
           description: The VM has experienced 6 non-recoverable guest OS panic(s) in the last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMNonRecoverableOSPanic
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -1130,6 +1202,8 @@ tests:
           description: The VM has experienced 6 non-recoverable guest OS panic(s) in the last 24 hours.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VMNonRecoverableOSPanic
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: critical
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -1153,6 +1227,8 @@ tests:
           description: Virtual Machine Instance vm-09 in namespace test has ephemeral hotplug volume(s) hotplug-pvc.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineInstanceHasEphemeralHotplugVolume
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -1185,6 +1261,8 @@ tests:
           description: VirtualMachineSnapshot snap-01 of VirtualMachine vm-snap-01 in namespace test has been unready and either failed or in progress for at least 15 minutes.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineSnapshotFailed
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
@@ -1216,6 +1294,8 @@ tests:
           description: VirtualMachineSnapshot snap-04 of VirtualMachine vm-snap-04 in namespace test has been unready and either failed or in progress for at least 15 minutes.
           runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineSnapshotFailed
         exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
           severity: warning
           operator_health_impact: none
           kubernetes_operator_part_of: kubevirt
