@@ -36,6 +36,7 @@ const (
 	VirtOperator   Name = "virt-operator"
 	ClusterNodes   Name = "cluster-nodes"
 	ClusterStorage Name = "cluster-storage"
+	CDIStorage     Name = "cdi-storage"
 
 	VMStatus     Name = "vm-status"
 	VMSnapshot   Name = "vm-snapshot"
@@ -113,6 +114,15 @@ var All = []Group{
 	{
 		Name:        ClusterStorage,
 		Description: "Cluster storage capacity and allocation",
+	},
+
+	{
+		Name:        CDIStorage,
+		Description: "CDI PVC sizing: original request, filesystem overhead, and allocated capacity",
+		// CDI stopped publishing these gauges on its own metrics endpoint
+		// (kubevirt/containerized-data-importer#4374), so the controller is
+		// the only exporter and the group is on by default.
+		Default: true,
 	},
 
 	{
