@@ -22,6 +22,8 @@ tests:
         summary: All virt-api servers are down.
         runbook_url: https://kubevirt.io/monitoring/runbooks/VirtAPIDown
       exp_labels:
+        openshift_io_alert_rule_component: openshift-virtualization-operator
+        openshift_io_alert_rule_layer: cluster
         severity: critical
         operator_health_impact: critical
         kubernetes_operator_part_of: kubevirt

@@ -24,6 +24,8 @@ tests:
         summary: Some virt-handlers failed to roll out
         runbook_url: https://kubevirt.io/monitoring/runbooks/VirtHandlerDaemonSetRolloutFailing
       exp_labels:
+        openshift_io_alert_rule_component: openshift-virtualization-operator
+        openshift_io_alert_rule_layer: cluster
         severity: warning
         operator_health_impact: warning
         kubernetes_operator_part_of: kubevirt

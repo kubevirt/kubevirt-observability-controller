@@ -94,6 +94,13 @@ var _ = Describe("PrometheusRule Reconciliation", func() {
 				Expect(r.Labels).To(HaveKeyWithValue(
 					"kubernetes_operator_component", "kubevirt"),
 					"alert %s missing component label", r.Alert)
+				Expect(r.Labels).To(HaveKeyWithValue(
+					"openshift_io_alert_rule_component",
+					"openshift-virtualization-virtual-machine"),
+					"alert %s missing classification component label", r.Alert)
+				Expect(r.Labels).To(HaveKeyWithValue(
+					"openshift_io_alert_rule_layer", "namespace"),
+					"alert %s missing classification layer label", r.Alert)
 				Expect(r.Annotations).To(HaveKey("runbook_url"),
 					"alert %s missing runbook_url annotation", r.Alert)
 			}
