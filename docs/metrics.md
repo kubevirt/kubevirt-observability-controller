@@ -2,6 +2,9 @@
 
 | Name | Group | Kind | Type | Description |
 |------|-------|------|------|-------------|
+| kubevirt_cdi_pvc_allocated_size_bytes | `cdi-storage` | Metric | Gauge | Storage allocated to the PVC according to its status, in bytes. |
+| kubevirt_cdi_pvc_filesystem_overhead_bytes | `cdi-storage` | Metric | Gauge | Filesystem overhead CDI added on top of the request, in bytes (cdi.kubevirt.io/fsOverheadBytes). Zero for block mode claims. |
+| kubevirt_cdi_pvc_original_requested_size_bytes | `cdi-storage` | Metric | Gauge | Storage requested for the PVC before CDI applied its sizing, in bytes (cdi.kubevirt.io/originalRequestedSizeBytes). |
 | kubevirt_guest_device_driver_config_invalid | `guest-drivers` | Metric | Gauge | 1 while the guest device drivers ConfigMap present in the cluster is rejected and the last valid versions are kept, 0 otherwise. |
 | kubevirt_guest_device_driver_minimum_build_number | `guest-drivers` | Metric | Gauge | Minimum guest device driver build number for a device and guest OS version, as declared in the guest device drivers ConfigMap. |
 | kubevirt_network_attachment_definition_info | `inventory` | Metric | Gauge | Details about additional network interfaces attached to Virtual Machines. |
@@ -166,6 +169,7 @@ see
 | `virt-handler` | off | virt-handler rollout health and REST errors |
 | `virt-operator` | off | virt-operator availability, leadership, and memory delta |
 | `cluster-nodes` | off | Node counts for KVM capacity and schedulability |
+| `cdi-storage` | on | CDI PVC sizing: original request, filesystem overhead, and allocated capacity |
 | `vm-status` | off | VirtualMachine status, resources, and lifecycle timestamps |
 | `vm-snapshot` | off | VolumeSnapshot restore sizes and PVC labels |
 | `vmi-status` | off | VirtualMachineInstance status, vNICs, and launcher overhead |

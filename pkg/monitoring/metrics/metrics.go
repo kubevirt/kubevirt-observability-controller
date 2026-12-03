@@ -25,6 +25,7 @@ import (
 	"k8s.io/client-go/tools/cache"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
 
+	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/metrics/cdi"
 	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/metrics/nad"
 	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/metrics/vm"
 	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/metrics/vmi"
@@ -60,6 +61,7 @@ func AllCollectors() []operatormetrics.Collector {
 		nad.NewCollector(inventoryStore(func(s *Stores) cache.Store {
 			return s.NetworkAttachmentDefinition
 		})),
+		cdi.NewPVCStatsCollector(inventoryStore(func(s *Stores) cache.Store { return s.PVC })),
 	}
 }
 
