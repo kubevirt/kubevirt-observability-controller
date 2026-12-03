@@ -25,6 +25,8 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/rhobs/operator-observability-toolkit/pkg/operatorrules"
+
+	"github.com/kubevirt/kubevirt-observability-controller/pkg/monitoring/groups"
 )
 
 func TestAlerts(t *testing.T) {
@@ -97,8 +99,6 @@ var _ = Describe("Alerts", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		vmAlertNames := map[string]bool{
-			"VirtLauncherPodsStuckFailed":                     true,
-			"OrphanedVirtualMachineInstances":                 true,
 			"VMCannotBeEvicted":                               true,
 			"KubeVirtVMIExcessiveMigrations":                  true,
 			"OutdatedVirtualMachineInstanceWorkloads":         true,
@@ -131,6 +131,56 @@ var _ = Describe("Alerts", func() {
 				alert.Alert)
 		}
 		Expect(sawComponent).To(BeTrue())
+		Expect(sawVM).To(BeTrue())
+	})
+
+	It("should set the OpenShift classification labels on all alerts", func() {
+		componentGroups := map[groups.Name]bool{
+			groups.ClusterNodes:   true,
+			groups.VirtAPI:        true,
+			groups.VirtController: true,
+			groups.VirtHandler:    true,
+			groups.VirtOperator:   true,
+		}
+		// Cluster-wide health alerts keep their workload selection group
+		// but classify as the operator at cluster layer.
+		operatorAlerts := map[string]bool{
+			"VirtLauncherPodsStuckFailed":     true,
+			"OrphanedVirtualMachineInstances": true,
+		}
+
+		var sawOperator, sawVM bool
+		for g, rules := range All("kubevirt") {
+			for _, r := range rules {
+				if componentGroups[g] || operatorAlerts[r.Alert] {
+					sawOperator = true
+					Expect(r.Labels).To(HaveKeyWithValue(
+						"openshift_io_alert_rule_component",
+						"openshift-virtualization-operator"),
+						"component alert %s in group %s should classify as "+
+							"openshift-virtualization-operator",
+						r.Alert, g)
+					Expect(r.Labels).To(HaveKeyWithValue(
+						"openshift_io_alert_rule_layer", "cluster"),
+						"component alert %s in group %s should classify at "+
+							"cluster layer",
+						r.Alert, g)
+					continue
+				}
+				sawVM = true
+				Expect(r.Labels).To(HaveKeyWithValue(
+					"openshift_io_alert_rule_component",
+					"openshift-virtualization-virtual-machine"),
+					"VM alert %s in group %s should classify as "+
+						"openshift-virtualization-virtual-machine",
+					r.Alert, g)
+				Expect(r.Labels).To(HaveKeyWithValue(
+					"openshift_io_alert_rule_layer", "namespace"),
+					"VM alert %s in group %s should classify at namespace layer",
+					r.Alert, g)
+			}
+		}
+		Expect(sawOperator).To(BeTrue())
 		Expect(sawVM).To(BeTrue())
 	})
 

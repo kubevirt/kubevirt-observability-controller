@@ -22,6 +22,8 @@ tests:
         summary: All virt-operator servers are down.
         runbook_url: https://kubevirt.io/monitoring/runbooks/VirtOperatorDown
       exp_labels:
+        openshift_io_alert_rule_component: openshift-virtualization-operator
+        openshift_io_alert_rule_layer: cluster
         severity: critical
         operator_health_impact: critical
         kubernetes_operator_part_of: kubevirt
@@ -49,6 +51,8 @@ tests:
         summary: All virt-operator servers are down.
         runbook_url: https://kubevirt.io/monitoring/runbooks/VirtOperatorDown
       exp_labels:
+        openshift_io_alert_rule_component: openshift-virtualization-operator
+        openshift_io_alert_rule_layer: cluster
         severity: critical
         operator_health_impact: critical
         kubernetes_operator_part_of: kubevirt
@@ -77,6 +81,8 @@ tests:
         summary: No ready virt-operator was detected for the last 10 min.
         runbook_url: https://kubevirt.io/monitoring/runbooks/NoReadyVirtOperator
       exp_labels:
+        openshift_io_alert_rule_component: openshift-virtualization-operator
+        openshift_io_alert_rule_layer: cluster
         severity: critical
         operator_health_impact: critical
         kubernetes_operator_part_of: kubevirt

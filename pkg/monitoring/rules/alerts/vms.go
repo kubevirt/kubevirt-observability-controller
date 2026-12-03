@@ -62,7 +62,11 @@ func withVMLabelFrom(expr, sourceLabel string) string {
 	return fmt.Sprintf(`label_replace(%s, "vm", "$1", %q, "(.+)")`, expr, sourceLabel)
 }
 
-var vmiStatusAlerts = []promv1.Rule{
+// clusterStatusAlerts are cluster-wide workload-health alerts: they carry
+// operator_health_impact and no per-VM labels, so they classify as the
+// virtualization operator at cluster layer while staying in the vmi-status
+// selection group.
+var clusterStatusAlerts = []promv1.Rule{
 	{
 		Alert: "VirtLauncherPodsStuckFailed",
 		Expr: intstr.FromString(
@@ -96,6 +100,9 @@ var vmiStatusAlerts = []promv1.Rule{
 			operatorHealthImpactLabelKey: "warning",
 		},
 	},
+}
+
+var vmiStatusAlerts = []promv1.Rule{
 	{
 		Alert: "VMCannotBeEvicted",
 		Expr: intstr.FromString(withVMLabel(

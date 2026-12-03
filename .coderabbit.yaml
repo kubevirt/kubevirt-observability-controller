@@ -49,6 +49,19 @@ reviews:
         - Every alert must set runbook_url to a runbook published in kubevirt/monitoring;
           `make test-e2e` only checks that the annotation is present, so verify
           manually that the URL resolves.
+        - Every alert must carry the OpenShift alert-rule classification labels
+          openshift_io_alert_rule_component and openshift_io_alert_rule_layer
+          (label contract: openshift/monitoring-plugin
+          docs/alert-rule-classification.md). They are applied centrally in
+          All() in pkg/monitoring/rules/alerts/alerts.go: component and system
+          alerts get openshift-virtualization-operator at cluster layer, VM
+          workload alerts get openshift-virtualization-virtual-machine at
+          namespace layer. Values must stay lowercase slugs; the plugin drops
+          values containing spaces. New alerts inherit the labels only via the
+          group map they are added to, so verify new alerts and new groups land
+          in the correct map and that componentGroups in alerts_test.go stays
+          in sync. Flag rules that set the classification labels themselves
+          instead of relying on All().
         - PromQL expressions must be valid and covered by the promtool fixtures
           (hack/promtool-tests.sh runs against the generated rules).
         - Rules may only reference metrics available in the deployment. For

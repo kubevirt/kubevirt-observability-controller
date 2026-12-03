@@ -45,6 +45,21 @@ const (
 	namespaceAlertLabelKey       = "namespace"
 	kubevirtLabelValue           = "kubevirt"
 
+	// Classification labels read by the OpenShift monitoring plugin to group
+	// alerts by owning component and impact layer. See
+	// https://github.com/openshift/monitoring-plugin/blob/main/docs/alert-rule-classification.md
+	classificationComponentLabelKey = "openshift_io_alert_rule_component"
+	classificationLayerLabelKey     = "openshift_io_alert_rule_layer"
+
+	// Classification values follow the OpenShift virtualization convention:
+	// operator and system alerts belong to the virtualization operator at
+	// cluster layer, VM workload alerts to the affected virtual machine at
+	// namespace layer.
+	virtualizationOperatorComponent = "openshift-virtualization-operator"
+	virtualizationVMComponent       = "openshift-virtualization-virtual-machine"
+	clusterLayer                    = "cluster"
+	namespaceLayer                  = "namespace"
+
 	eightyPercent = 80
 	fiveMinutes   = 5
 )
@@ -56,14 +71,20 @@ const (
 // in place would leak one caller's namespace into the next, which matters now
 // that the selection layer builds its index from a separate call.
 func All(namespace string) map[groups.Name][]promv1.Rule {
-	// Component and system alerts operate in the KubeVirt install namespace.
-	// VM workload alerts derive namespace from their PromQL expression instead.
+	// Component and system alerts operate in the KubeVirt install namespace
+	// and are classified as the virtualization operator at cluster layer.
+	// VM workload alerts derive namespace from their PromQL expression instead
+	// and are classified as virtual machines at namespace layer.
+	// clusterStatusAlerts stay in their workload selection group but share
+	// the operator classification: they are cluster-wide health alerts with
+	// no per-VM labels.
 	component := map[groups.Name][]promv1.Rule{
 		groups.ClusterNodes:   systemAlerts(namespace),
 		groups.VirtAPI:        virtAPIAlerts(namespace),
 		groups.VirtController: virtControllerAlerts(namespace),
 		groups.VirtHandler:    virtHandlerAlerts(namespace),
 		groups.VirtOperator:   virtOperatorAlerts(namespace),
+		groups.VMIStatus:      clusterStatusAlerts,
 	}
 	workload := map[groups.Name][]promv1.Rule{
 		groups.VMIStatus:       vmiStatusAlerts,
@@ -81,7 +102,7 @@ func All(namespace string) map[groups.Name][]promv1.Rule {
 	runbookURLTemplate := getRunbookURLTemplate()
 	out := make(map[groups.Name][]promv1.Rule, len(component)+len(workload))
 
-	decorate := func(src map[groups.Name][]promv1.Rule, inNamespace bool) {
+	decorate := func(src map[groups.Name][]promv1.Rule, ruleComponent, ruleLayer string, inNamespace bool) {
 		for g, rules := range src {
 			cp := make([]promv1.Rule, 0, len(rules))
 			for _, r := range rules {
@@ -89,18 +110,20 @@ func All(namespace string) map[groups.Name][]promv1.Rule {
 				r.Annotations = maps.Clone(r.Annotations)
 				r.Labels[partOfAlertLabelKey] = kubevirtLabelValue
 				r.Labels[componentAlertLabelKey] = kubevirtLabelValue
+				r.Labels[classificationComponentLabelKey] = ruleComponent
+				r.Labels[classificationLayerLabelKey] = ruleLayer
 				r.Annotations[prometheusRunbookAnnotationKey] = fmt.Sprintf(runbookURLTemplate, r.Alert)
 				if inNamespace {
 					r.Labels[namespaceAlertLabelKey] = namespace
 				}
 				cp = append(cp, r)
 			}
-			out[g] = cp
+			out[g] = append(out[g], cp...)
 		}
 	}
 
-	decorate(component, true)
-	decorate(workload, false)
+	decorate(component, virtualizationOperatorComponent, clusterLayer, true)
+	decorate(workload, virtualizationVMComponent, namespaceLayer, false)
 
 	return out
 }
