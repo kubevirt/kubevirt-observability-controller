@@ -37,6 +37,7 @@ var (
 		guestHostname, guestTimezone,
 		guestUserCount, filesystemCapacityBytes, filesystemUsedBytes,
 		guestDeviceDriverBuildNumber,
+		guestBootTimeSeconds,
 	}
 
 	guestHostname = operatormetrics.NewGauge(operatormetrics.MetricOpts{
@@ -70,6 +71,12 @@ var (
 		Help: "Build number of the driver of a guest device, the last component of its version, " +
 			"as reported by the guest agent. Windows guests only.",
 	})
+	guestBootTimeSeconds = operatormetrics.NewGauge(operatormetrics.MetricOpts{
+		Name:        "kubevirt_vmi_guest_boot_time_seconds",
+		ExtraFields: groups.Tag(groups.GuestAgent),
+		Help: "Guest boot time in seconds since epoch, from the guest agent. " +
+			"Linux guests only.",
+	})
 )
 
 func collectGuestMetrics(report *VMIReport) []operatormetrics.CollectorResult {
@@ -79,6 +86,7 @@ func collectGuestMetrics(report *VMIReport) []operatormetrics.CollectorResult {
 	crs = append(crs, collectGuestUsers(report)...)
 	crs = append(crs, collectGuestFilesystems(report)...)
 	crs = append(crs, collectGuestDevices(report)...)
+	crs = append(crs, collectGuestBootTime(report)...)
 	return crs
 }
 
@@ -93,6 +101,20 @@ func guestReturn(payload string) json.RawMessage {
 		return nil
 	}
 	return env.Return
+}
+
+func collectGuestBootTime(report *VMIReport) []operatormetrics.CollectorResult {
+	raw := guestReturn(report.Stats.GuestGetBootTime)
+	if raw == nil {
+		return nil
+	}
+	var bootTime int64
+	if err := json.Unmarshal(raw, &bootTime); err != nil {
+		return nil
+	}
+	return []operatormetrics.CollectorResult{
+		report.newCollectorResult(guestBootTimeSeconds, float64(bootTime)),
+	}
 }
 
 func collectGuestHostname(report *VMIReport) []operatormetrics.CollectorResult {

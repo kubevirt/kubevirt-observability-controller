@@ -49,6 +49,7 @@ type VMStats struct {
 	GuestNetworkGetInterfaces string      `json:"GuestNetworkGetInterfaces"`
 	GuestGetMemoryBlocks      string      `json:"GuestGetMemoryBlocks"`
 	GuestGetDevices           string      `json:"GuestGetDevices"`
+	GuestGetBootTime          string      `json:"GuestGetBootTime"`
 
 	Errors map[string]string `json:"Errors,omitempty"`
 }

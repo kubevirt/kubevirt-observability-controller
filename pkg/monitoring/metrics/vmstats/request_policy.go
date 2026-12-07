@@ -38,6 +38,8 @@ const (
 	catGuestGetUsers    category = "guestGetUsers"
 	catGuestGetFsInfo   category = "guestGetFsInfo"
 	catGuestGetDevices  category = "guestGetDevices"
+
+	catGuestGetBootTime category = "guestGetBootTime"
 )
 
 var allCategories = []category{
@@ -48,6 +50,8 @@ var allCategories = []category{
 	catGuestGetUsers,
 	catGuestGetFsInfo,
 	catGuestGetDevices,
+
+	catGuestGetBootTime,
 }
 
 var libvirtCategories = []category{
@@ -61,10 +65,26 @@ var guestCommonCategories = []category{
 	catGuestGetFsInfo,
 }
 
-const windowsFamily = "windows"
+const (
+	windowsFamily = "windows"
+	linuxFamily   = "linux"
+)
+
+// nonLinuxGuestIDs are os-release IDs of guests that can run the guest agent
+// but are neither Linux nor Windows; they never get Linux-only categories.
+var nonLinuxGuestIDs = map[string]bool{
+	"darwin":    true,
+	"dragonfly": true,
+	"freebsd":   true,
+	"illumos":   true,
+	"netbsd":    true,
+	"openbsd":   true,
+	"sunos":     true,
+}
 
 var osFamilyCategories = map[string][]category{
 	windowsFamily: {catGuestGetUsers},
+	linuxFamily:   {catGuestGetBootTime},
 }
 
 var guestGetDevicesMinAgent = agentVersion{major: 5, minor: 2, known: true}
@@ -80,6 +100,8 @@ var categoryMetrics = map[category][]operatormetrics.Metric{
 	catGuestGetUsers:    {guestUserCount},
 	catGuestGetFsInfo:   {filesystemCapacityBytes, filesystemUsedBytes},
 	catGuestGetDevices:  {guestDeviceDriverBuildNumber},
+
+	catGuestGetBootTime: {guestBootTimeSeconds},
 }
 
 type RequestPolicy struct {
@@ -181,10 +203,14 @@ func (v agentVersion) atLeast(min agentVersion) bool {
 }
 
 func osFamily(id string) string {
-	if id == "mswindows" {
+	switch {
+	case id == "mswindows":
 		return windowsFamily
+	case nonLinuxGuestIDs[id]:
+		return "other"
+	default:
+		return linuxFamily
 	}
-	return "linux"
 }
 
 func (p *RequestPolicy) addCategories(set map[category]bool, cats []category) {
@@ -217,6 +243,8 @@ func buildRequest(set map[category]bool) *VMStatsRequest {
 			req.GuestGetFsInfo = enabled
 		case catGuestGetDevices:
 			req.GuestGetDevices = enabled
+		case catGuestGetBootTime:
+			req.GuestGetBootTime = enabled
 		}
 	}
 	return req

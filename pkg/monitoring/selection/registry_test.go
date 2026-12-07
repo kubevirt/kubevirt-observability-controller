@@ -117,6 +117,7 @@ var _ = Describe("Default selection", func() {
 			"kubevirt_vmi_guest_hostname",
 			"kubevirt_vmi_guest_timezone",
 			"kubevirt_vmi_guest_user_count",
+			"kubevirt_vmi_guest_boot_time_seconds",
 			// guest-os
 			"kubevirt_vmi_guest_os_info",
 			// vmi-interfaces
@@ -166,7 +167,7 @@ var _ = Describe("ForFlags", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.GroupDefaults)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(25))
+		Expect(sel.Metrics).To(HaveLen(26))
 		Expect(sel.RecordingRules).To(HaveLen(2))
 		Expect(sel.Alerts).To(HaveLen(4))
 		Expect(sel.Empty).To(BeEmpty())
@@ -226,7 +227,7 @@ var _ = Describe("ForFlags with EveryGroup rule defaulting", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.EveryGroup)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(25))
+		Expect(sel.Metrics).To(HaveLen(26))
 		Expect(sel.Metrics).ToNot(HaveKey("kubevirt_vmi_memory_resident_bytes"))
 	})
 

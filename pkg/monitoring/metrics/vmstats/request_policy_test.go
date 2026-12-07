@@ -46,6 +46,7 @@ var _ = Describe("resolveVMStatsRequest", func() {
 		Expect(req.GuestGetUsers).To(BeNil())
 		Expect(req.GuestGetFsInfo).To(BeNil())
 		Expect(req.GuestGetDevices).To(BeNil())
+		Expect(req.GuestGetBootTime).To(BeNil())
 	})
 
 	It("never requests categories the VMI status already answers", func() {
@@ -69,6 +70,9 @@ var _ = Describe("resolveVMStatsRequest", func() {
 
 		Expect(req.GuestGetUsers).ToNot(BeNil())
 		Expect(req.GuestGetDevices).ToNot(BeNil())
+
+		// Boot time is a Linux-family extra, not requested for Windows.
+		Expect(req.GuestGetBootTime).To(BeNil())
 	})
 
 	It("adds only guest-common categories for a known Linux distro", func() {
@@ -83,14 +87,32 @@ var _ = Describe("resolveVMStatsRequest", func() {
 		// Users and devices are Windows-family extras, not requested for Linux.
 		Expect(req.GuestGetUsers).To(BeNil())
 		Expect(req.GuestGetDevices).To(BeNil())
+		Expect(req.GuestGetBootTime).ToNot(BeNil())
 	})
 
-	It("treats any non-empty, non-Windows ID as Linux", func() {
+	It("treats an unknown non-Windows distro ID as Linux", func() {
 		req := NewRequestPolicy(nil).Resolve(vmiWithOSID("some-new-distro"), "8.2.0")
 
 		Expect(req.GuestGetFsInfo).ToNot(BeNil())
 		Expect(req.GuestGetUsers).To(BeNil())
 		Expect(req.GuestGetDevices).To(BeNil())
+		Expect(req.GuestGetBootTime).ToNot(BeNil())
+	})
+
+	It("adds only guest-common categories for non-Linux unix guests", func() {
+		req := NewRequestPolicy(nil).Resolve(vmiWithOSID("freebsd"), "8.2.0")
+
+		// Guest-common categories apply to every guest.
+		Expect(req.DomainStats).ToNot(BeNil())
+		Expect(req.DirtyRate).ToNot(BeNil())
+		Expect(req.GuestGetHostName).ToNot(BeNil())
+		Expect(req.GuestGetTimezone).ToNot(BeNil())
+		Expect(req.GuestGetFsInfo).ToNot(BeNil())
+
+		// Neither the Windows nor the Linux family extras are requested.
+		Expect(req.GuestGetUsers).To(BeNil())
+		Expect(req.GuestGetDevices).To(BeNil())
+		Expect(req.GuestGetBootTime).To(BeNil())
 	})
 
 	DescribeTable("gates guest-get-devices on the reported guest agent version",
@@ -200,6 +222,21 @@ var _ = Describe("RequestPolicy.Resolve under a restricted allowlist", func() {
 		Expect(req.GuestGetOsInfo).To(BeNil())
 		Expect(req.GuestGetTimezone).To(BeNil())
 		Expect(req.DomainStats).To(BeNil())
+	})
+
+	It("requests only guest-get-boot-time for a Linux guest under a boot-time-only allowlist", func() {
+		req := NewRequestPolicy(map[string]bool{"kubevirt_vmi_guest_boot_time_seconds": true}).
+			Resolve(vmiWithOSID("rhel"), "8.2.0")
+
+		Expect(req).ToNot(BeNil())
+		Expect(req.GuestGetBootTime).ToNot(BeNil())
+		Expect(req.DomainStats).To(BeNil())
+		Expect(req.GuestGetHostName).To(BeNil())
+		Expect(req.GuestGetFsInfo).To(BeNil())
+
+		// Windows guests never get the Linux-family category.
+		Expect(NewRequestPolicy(map[string]bool{"kubevirt_vmi_guest_boot_time_seconds": true}).
+			Resolve(vmiWithOSID("mswindows"), "8.2.0")).To(BeNil())
 	})
 })
 
