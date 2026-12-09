@@ -126,6 +126,32 @@ var _ = Describe("Guest Metrics", func() {
 		Expect(gotUsed).To(BeTrue())
 	})
 
+	It("should parse GuestGetBootTime", func() {
+		report.Stats.GuestGetBootTime = `{"return":1765102848}`
+		results := collectGuestMetrics(report)
+
+		var found bool
+		for _, r := range results {
+			if r.Metric.GetOpts().Name == "kubevirt_vmi_guest_boot_time_seconds" {
+				found = true
+				Expect(r.Value).To(Equal(1765102848.0))
+			}
+		}
+		Expect(found).To(BeTrue())
+	})
+
+	It("should not emit guest boot time when the payload is not a number", func() {
+		report.Stats.GuestGetBootTime = `{"return":{"btime":"oops"}}`
+
+		var found bool
+		for _, r := range collectGuestMetrics(report) {
+			if r.Metric.GetOpts().Name == "kubevirt_vmi_guest_boot_time_seconds" {
+				found = true
+			}
+		}
+		Expect(found).To(BeFalse())
+	})
+
 	It("should parse GuestGetDevices", func() {
 		report.Stats.GuestGetDevices = devicesPayload(
 			device("Red Hat VirtIO SCSI controller", "100.85.104.20800", 4162),

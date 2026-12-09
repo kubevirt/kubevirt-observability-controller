@@ -63,6 +63,7 @@ type VMStatsRequest struct {
 	GuestNetworkGetInterfaces *statsCategory `json:"guestNetworkGetInterfaces,omitempty"`
 	GuestGetMemoryBlocks      *statsCategory `json:"guestGetMemoryBlocks,omitempty"`
 	GuestGetDevices           *statsCategory `json:"guestGetDevices,omitempty"`
+	GuestGetBootTime          *statsCategory `json:"guestGetBootTime,omitempty"`
 }
 
 type vmStatsRequestBody struct {

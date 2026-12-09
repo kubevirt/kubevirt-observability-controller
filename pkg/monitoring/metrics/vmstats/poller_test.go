@@ -213,6 +213,8 @@ var _ = Describe("Poller", func() {
 			Expect(captured.VMIs["ns1/win"].GuestGetUsers).ToNot(BeNil())
 			Expect(captured.VMIs["ns1/lin"].GuestGetUsers).To(BeNil())
 			Expect(captured.VMIs["ns1/lin"].GuestGetHostName).ToNot(BeNil())
+			Expect(captured.VMIs["ns1/lin"].GuestGetBootTime).ToNot(BeNil())
+			Expect(captured.VMIs["ns1/win"].GuestGetBootTime).To(BeNil())
 
 			// No poll has reported a guest agent version yet.
 			Expect(captured.VMIs["ns1/win"].GuestGetDevices).To(BeNil())
