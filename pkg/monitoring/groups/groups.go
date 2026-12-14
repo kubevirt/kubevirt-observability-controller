@@ -154,7 +154,7 @@ var All = []Group{
 	},
 	{
 		Name:        VMIGPU,
-		Description: "GPU utilization and framebuffer memory for passthrough GPUs",
+		Description: "Guest GPU utilization",
 	},
 
 	{
