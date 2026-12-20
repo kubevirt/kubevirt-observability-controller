@@ -38,6 +38,7 @@ const (
 	ClusterStorage Name = "cluster-storage"
 
 	VMStatus     Name = "vm-status"
+	VMConditions Name = "vm-conditions"
 	VMSnapshot   Name = "vm-snapshot"
 	VMIStatus    Name = "vmi-status"
 	VMIMigration Name = "vmi-migration"
@@ -118,6 +119,11 @@ var All = []Group{
 	{
 		Name:        VMStatus,
 		Description: "VirtualMachine status, resources, and lifecycle timestamps",
+	},
+	{
+		Name:        VMConditions,
+		Description: "VirtualMachine conditions that require user action, such as restart-required",
+		Default:     true,
 	},
 	{
 		Name:        VMSnapshot,

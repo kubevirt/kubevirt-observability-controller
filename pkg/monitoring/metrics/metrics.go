@@ -52,6 +52,7 @@ func AllCollectors() []operatormetrics.Collector {
 		}),
 		VMIStatsCollector,
 		VMStatsCollector,
+		vm.NewVMRestartStatusCollector(inventoryStore(func(s *Stores) cache.Store { return s.VM })),
 		vm.NewVMSnapshotStatsCollector(inventoryStore(func(s *Stores) cache.Store { return s.VMSnapshot })),
 		vm.NewVMRestoreStatsCollector(inventoryStore(func(s *Stores) cache.Store { return s.VMRestore })),
 		vm.NewVMExportStatsCollector(inventoryStore(func(s *Stores) cache.Store { return s.VMExport })),

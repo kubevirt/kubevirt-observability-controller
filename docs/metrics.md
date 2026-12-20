@@ -14,6 +14,7 @@
 | kubevirt_vm_non_running_status_last_transition_timestamp_seconds | `vm-status` | Metric | Counter | Virtual Machine last transition timestamp to paused/stopped status. |
 | kubevirt_vm_resource_limits | `vm-status` | Metric | Gauge | Resource limits set for a Virtual Machine. |
 | kubevirt_vm_resource_requests | `vm-status` | Metric | Gauge | Resources requested by Virtual Machine. |
+| kubevirt_vm_restart_required | `vm-conditions` | Metric | Gauge | Indicates whether a VirtualMachine requires a restart to apply pending configuration changes. |
 | kubevirt_vm_running_status_last_transition_timestamp_seconds | `vm-status` | Metric | Counter | Virtual Machine last transition timestamp to running status. |
 | kubevirt_vm_starting_status_last_transition_timestamp_seconds | `vm-status` | Metric | Counter | Virtual Machine last transition timestamp to starting status. |
 | kubevirt_vm_vnic_info | `vm-status` | Metric | Gauge | Details of Virtual Machine vNIC interfaces. |
@@ -179,6 +180,7 @@ see
 | `cluster-nodes` | off | Node counts for KVM capacity and schedulability |
 | `cluster-storage` | off | Cluster storage capacity and allocation |
 | `vm-status` | off | VirtualMachine status, resources, and lifecycle timestamps |
+| `vm-conditions` | on | VirtualMachine conditions that require user action, such as restart-required |
 | `vm-snapshot` | off | VolumeSnapshot restore sizes and PVC labels |
 | `vmi-status` | off | VirtualMachineInstance status, vNICs, and launcher overhead |
 | `vmi-migration` | off | Migration phase counts, outcomes, and timestamps |
