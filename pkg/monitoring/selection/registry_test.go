@@ -143,6 +143,8 @@ var _ = Describe("Default selection", func() {
 			"kubevirt_vmsnapshot_create_date_timestamp_seconds",
 			"kubevirt_vmi_migration_info",
 			"kubevirt_network_attachment_definition_info",
+			// vm-conditions
+			"kubevirt_vm_restart_required",
 		))
 	})
 
@@ -170,14 +172,14 @@ var _ = Describe("ForFlags", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.GroupDefaults)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(24))
+		Expect(sel.Metrics).To(HaveLen(25))
 		Expect(sel.RecordingRules).To(HaveLen(3))
 		Expect(sel.Alerts).To(HaveLen(3))
 		Expect(sel.Empty).To(BeEmpty())
 
 		for _, g := range []groups.Name{
 			groups.GuestDrivers, groups.GuestAgent, groups.GuestOS,
-			groups.Inventory, groups.VMIInterfaces,
+			groups.Inventory, groups.VMIInterfaces, groups.VMConditions,
 		} {
 			Expect(sel.EnabledGroups).To(HaveKeyWithValue(g, true))
 		}
@@ -231,7 +233,7 @@ var _ = Describe("ForFlags with EveryGroup rule defaulting", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.EveryGroup)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(24))
+		Expect(sel.Metrics).To(HaveLen(25))
 		Expect(sel.Metrics).ToNot(HaveKey("kubevirt_vmi_memory_resident_bytes"))
 	})
 
