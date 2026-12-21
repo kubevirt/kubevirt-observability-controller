@@ -71,6 +71,7 @@
 | kubevirt_vmi_status_addresses | `vmi-status` | Metric | Gauge | The addresses of a VirtualMachineInstance. |
 | kubevirt_vmi_storage_flush_requests_total | `vmi-storage` | Metric | Counter | Total storage flush requests. |
 | kubevirt_vmi_storage_flush_times_seconds_total | `vmi-storage` | Metric | Counter | Total time spent on cache flushing. |
+| kubevirt_vmi_storage_io_latency_seconds | `vmi-storage-latency` | Metric | Histogram | I/O latency distribution for block devices. |
 | kubevirt_vmi_storage_iops_read_total | `vmi-storage` | Metric | Counter | Total number of I/O read operations. |
 | kubevirt_vmi_storage_iops_write_total | `vmi-storage` | Metric | Counter | Total number of I/O write operations. |
 | kubevirt_vmi_storage_read_times_seconds_total | `vmi-storage` | Metric | Counter | Total time spent on read operations. |
@@ -189,6 +190,7 @@ see
 | `vmi-vcpu` | off | Per-vCPU time, wait, and delay |
 | `vmi-dirty-rate` | off | Guest memory dirty rate |
 | `vmi-gpu` | off | Guest GPU utilization |
+| `vmi-storage-latency` | on | Guest block device I/O latency histograms |
 | `vmi-interfaces` | on | Guest network interfaces and ordinal pod interface naming |
 | `guest-agent` | on | Guest hostname, timezone, and logged-in user count |
 | `guest-filesystem` | off | Guest filesystem capacity and usage |
