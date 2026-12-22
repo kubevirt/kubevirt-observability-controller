@@ -1316,3 +1316,73 @@ tests:
     - eval_time: 30m
       alertname: VirtualMachineSnapshotFailed
       exp_alerts: []
+
+  # ---------------------------------------------------------------------------
+  # VirtualMachineInstancePausedPersistent
+  # ---------------------------------------------------------------------------
+
+  - name: VirtualMachineInstancePausedPersistent fires after 5 minutes
+    interval: 1m
+    input_series:
+    - series: kubevirt_vm_info{name="vm-paused", namespace="test-ns", status="paused"}
+      values: 1x10
+    alert_rule_test:
+    - eval_time: 4m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts: []
+    - eval_time: 5m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts:
+      - exp_annotations:
+          summary: Virtual machine has been paused for more than 5 minutes
+          description: Virtual machine vm-paused in namespace test-ns has been in Paused state for more than 5 minutes.
+          runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineInstancePausedPersistent
+        exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
+          severity: critical
+          operator_health_impact: none
+          kubernetes_operator_part_of: kubevirt
+          kubernetes_operator_component: kubevirt
+          name: vm-paused
+          vm: vm-paused
+          namespace: test-ns
+          status: paused
+
+  - name: VirtualMachineInstancePausedPersistent resolves when VM is unpaused
+    interval: 1m
+    input_series:
+    - series: kubevirt_vm_info{name="vm-unpaused", namespace="test-ns", status="paused"}
+      values: 1x6 0x5
+    alert_rule_test:
+    - eval_time: 5m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts:
+      - exp_annotations:
+          summary: Virtual machine has been paused for more than 5 minutes
+          description: Virtual machine vm-unpaused in namespace test-ns has been in Paused state for more than 5 minutes.
+          runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineInstancePausedPersistent
+        exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
+          severity: critical
+          operator_health_impact: none
+          kubernetes_operator_part_of: kubevirt
+          kubernetes_operator_component: kubevirt
+          name: vm-unpaused
+          vm: vm-unpaused
+          namespace: test-ns
+          status: paused
+    - eval_time: 7m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts: []
+
+  - name: VirtualMachineInstancePausedPersistent does not fire for a running VM
+    interval: 1m
+    input_series:
+    - series: kubevirt_vm_info{name="vm-running", namespace="test-ns", status="running"}
+      values: 1x10
+    alert_rule_test:
+    - eval_time: 6m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts: []

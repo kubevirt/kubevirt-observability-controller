@@ -159,6 +159,7 @@ var _ = Describe("Default selection", func() {
 			"OutdatedGuestDeviceDrivers",
 			"KubeVirtVMIOrdinalPodInterfaceName",
 			"VirtualMachineSnapshotFailed",
+			"VirtualMachineInstancePausedPersistent",
 		))
 	})
 })
@@ -172,12 +173,12 @@ var _ = Describe("ForFlags", func() {
 
 		Expect(sel.Metrics).To(HaveLen(24))
 		Expect(sel.RecordingRules).To(HaveLen(3))
-		Expect(sel.Alerts).To(HaveLen(3))
+		Expect(sel.Alerts).To(HaveLen(4))
 		Expect(sel.Empty).To(BeEmpty())
 
 		for _, g := range []groups.Name{
 			groups.GuestDrivers, groups.GuestAgent, groups.GuestOS,
-			groups.Inventory, groups.VMIInterfaces,
+			groups.Inventory, groups.VMIInterfaces, groups.VMHealth,
 		} {
 			Expect(sel.EnabledGroups).To(HaveKeyWithValue(g, true))
 		}

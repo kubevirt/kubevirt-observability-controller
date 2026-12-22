@@ -87,6 +87,7 @@ func All(namespace string) map[groups.Name][]promv1.Rule {
 		groups.VMIStatus:      clusterStatusAlerts,
 	}
 	workload := map[groups.Name][]promv1.Rule{
+		groups.VMHealth:        vmHealthAlerts,
 		groups.VMIStatus:       vmiStatusAlerts,
 		groups.VMStatus:        vmStatusAlerts,
 		groups.VMIMigration:    vmiMigrationAlerts,

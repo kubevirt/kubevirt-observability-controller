@@ -178,6 +178,7 @@ see
 | `virt-operator` | off | virt-operator availability, leadership, and memory delta |
 | `cluster-nodes` | off | Node counts for KVM capacity and schedulability |
 | `cluster-storage` | off | Cluster storage capacity and allocation |
+| `vm-health` | on | VirtualMachine runtime health alerts for persistent abnormal states |
 | `vm-status` | off | VirtualMachine status, resources, and lifecycle timestamps |
 | `vm-snapshot` | off | VolumeSnapshot restore sizes and PVC labels |
 | `vmi-status` | off | VirtualMachineInstance status, vNICs, and launcher overhead |
