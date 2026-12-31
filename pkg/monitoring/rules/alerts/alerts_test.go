@@ -113,6 +113,7 @@ var _ = Describe("Alerts", func() {
 			"KubeVirtVMIOrdinalPodInterfaceName":      true,
 			"VMNonRecoverableOSPanic":                 true,
 			"VirtualMachineSnapshotFailed":            true,
+			"VirtualMachineInstancePausedPersistent":  true,
 		}
 
 		var sawComponent, sawVM bool

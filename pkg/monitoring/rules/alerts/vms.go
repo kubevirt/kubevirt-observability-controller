@@ -187,6 +187,29 @@ var vmiStatusAlerts = []promv1.Rule{
 	},
 }
 
+var vmHealthAlerts = []promv1.Rule{
+	{
+		Alert: "VirtualMachineInstancePausedPersistent",
+		Expr: intstr.FromString(withVMLabel(
+			`max by (namespace, name) (` +
+				`kubevirt_vmi_condition_info{condition="Paused", status="true", reason!="PausedByUser"} == 1` +
+				`)`,
+		)),
+		For: ptr.To(promv1.Duration("5m")),
+		Annotations: map[string]string{
+			summaryAnnotationKey: "Virtual machine has been paused for more than 5 minutes",
+			descriptionAnnotationKey: `Virtual machine {{ $labels.name }} in namespace {{ $labels.namespace }} ` +
+				`has been paused for more than 5 minutes. ` +
+				`Current reason: {{ with query (printf "max by (reason) (kubevirt_vmi_condition_info{namespace=%q,name=%q,condition=\"Paused\",status=\"true\",reason!=\"PausedByUser\"} == 1)" $labels.namespace $labels.name) }}` +
+				`{{ range $i, $s := . }}{{ if $i }}, {{ end }}{{ $s | label "reason" }}{{ end }}{{ else }}unavailable{{ end }}`,
+		},
+		Labels: map[string]string{
+			severityAlertLabelKey:        "critical",
+			operatorHealthImpactLabelKey: "none",
+		},
+	},
+}
+
 var vmStatusAlerts = []promv1.Rule{
 	{
 		Alert: "VirtualMachineStuckInUnhealthyState",

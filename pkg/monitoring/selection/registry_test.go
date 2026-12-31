@@ -114,6 +114,8 @@ var _ = Describe("Group registry", func() {
 var _ = Describe("Default selection", func() {
 	It("exposes exactly the metrics KubeVirt does not publish", func() {
 		Expect(selected(metricIndex(), "", groups.GroupDefaults)).To(ConsistOf(
+			// vmi-health
+			"kubevirt_vmi_condition_info",
 			// guest-drivers
 			"kubevirt_vmi_guest_device_driver_build_number",
 			"kubevirt_guest_device_driver_minimum_build_number",
@@ -234,6 +236,7 @@ var _ = Describe("Default selection", func() {
 			"OutdatedGuestDeviceDrivers",
 			"KubeVirtVMIOrdinalPodInterfaceName",
 			"VirtualMachineSnapshotFailed",
+			"VirtualMachineInstancePausedPersistent",
 		))
 	})
 })
@@ -245,14 +248,14 @@ var _ = Describe("ForFlags", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.RuleDefaults)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(89))
+		Expect(sel.Metrics).To(HaveLen(90))
 		Expect(sel.RecordingRules).To(HaveLen(3))
-		Expect(sel.Alerts).To(HaveLen(3))
+		Expect(sel.Alerts).To(HaveLen(4))
 		Expect(sel.Empty).To(BeEmpty())
 
 		for _, g := range []groups.Name{
 			groups.GuestDrivers, groups.GuestAgent, groups.GuestOS, groups.GuestFilesystem,
-			groups.Inventory, groups.VMIInterfaces,
+			groups.Inventory, groups.VMIInterfaces, groups.VMIHealth,
 			groups.VMStatus, groups.VMIStatus, groups.VMIMigration,
 			groups.VMICPU, groups.VMIMemory, groups.VMINetwork, groups.VMIStorage,
 			groups.VMIVCPU, groups.VMIDirtyRate,
@@ -309,7 +312,7 @@ var _ = Describe("ForFlags with EveryGroup rule defaulting", func() {
 		sel, err := selection.ForFlags(testNamespace, "", "", "", groups.EveryGroup)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(sel.Metrics).To(HaveLen(89))
+		Expect(sel.Metrics).To(HaveLen(90))
 		Expect(sel.Metrics).To(HaveKey("kubevirt_vmi_memory_resident_bytes"))
 		Expect(sel.Metrics).To(HaveLen(len(metricIndex())))
 	})

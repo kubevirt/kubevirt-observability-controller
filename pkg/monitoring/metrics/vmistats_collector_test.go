@@ -512,4 +512,63 @@ var _ = Describe("VMI Stats Collector", func() {
 			Expect(result.Value).To(Equal(float64(0)))
 		})
 	})
+
+	DescribeTable("collectVMIPausedCondition",
+		func(conditions []k6tv1.VirtualMachineInstanceCondition, expectEmpty bool, expectedStatus, expectedReason string) {
+			vmi := &k6tv1.VirtualMachineInstance{
+				ObjectMeta: metav1.ObjectMeta{Name: "vmi1", Namespace: "ns1"},
+				Status: k6tv1.VirtualMachineInstanceStatus{
+					Conditions: conditions,
+				},
+			}
+
+			results := collectVMIPausedCondition(vmi)
+
+			if expectEmpty {
+				Expect(results).To(BeEmpty())
+				return
+			}
+
+			Expect(results).To(HaveLen(1))
+			result := results[0]
+			Expect(result.Metric.GetOpts().Name).To(Equal("kubevirt_vmi_condition_info"))
+			Expect(result.Value).To(Equal(1.0))
+			Expect(result.Labels).To(Equal([]string{"ns1", "vmi1", "Paused", expectedStatus, expectedReason}))
+		},
+		Entry("should emit true with reason when Paused condition is True",
+			[]k6tv1.VirtualMachineInstanceCondition{
+				{
+					Type:   k6tv1.VirtualMachineInstancePaused,
+					Status: k8sv1.ConditionTrue,
+					Reason: "PausedIOError",
+				},
+			},
+			false, "true", "PausedIOError"),
+		Entry("should emit false with Unknown reason when Paused condition is False and reason is empty",
+			[]k6tv1.VirtualMachineInstanceCondition{
+				{
+					Type:   k6tv1.VirtualMachineInstancePaused,
+					Status: k8sv1.ConditionFalse,
+					Reason: "",
+				},
+			},
+			false, "false", "Unknown"),
+		Entry("should normalize unrecognized reason to Other",
+			[]k6tv1.VirtualMachineInstanceCondition{
+				{
+					Type:   k6tv1.VirtualMachineInstancePaused,
+					Status: k8sv1.ConditionTrue,
+					Reason: "SomeNewUnknownReason",
+				},
+			},
+			false, "true", "Other"),
+		Entry("should return empty when VMI has no Paused condition",
+			[]k6tv1.VirtualMachineInstanceCondition{
+				{
+					Type:   k6tv1.VirtualMachineInstanceReady,
+					Status: k8sv1.ConditionTrue,
+				},
+			},
+			true, "", ""),
+	)
 })

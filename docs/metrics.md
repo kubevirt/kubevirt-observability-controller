@@ -22,6 +22,7 @@
 | kubevirt_vmclone_info | `inventory` | Metric | Gauge | Information about VirtualMachineClones. |
 | kubevirt_vmexport_info | `inventory` | Metric | Gauge | Information about VirtualMachineExports. |
 | kubevirt_vmexport_ttl_expiration_timestamp_seconds | `inventory` | Metric | Gauge | Time at which a VirtualMachineExport will be deleted according to its TTL (status.ttlExpirationTime). |
+| kubevirt_vmi_condition_info | `vmi-health` | Metric | Gauge | Status of a VirtualMachineInstance condition, including the reason for the condition. Value is always 1. |
 | kubevirt_vmi_cpu_system_usage_seconds_total | `vmi-cpu` | Metric | Counter | Total CPU time spent in system mode. |
 | kubevirt_vmi_cpu_usage_seconds_total | `vmi-cpu` | Metric | Counter | Total CPU time spent in all modes (sum of both vcpu and hypervisor usage). |
 | kubevirt_vmi_cpu_user_usage_seconds_total | `vmi-cpu` | Metric | Counter | Total CPU time spent in user mode. |
@@ -180,6 +181,7 @@ column is unchanged. See
 | `virt-operator` | off | off | virt-operator availability, leadership, and memory delta |
 | `cluster-nodes` | off | off | Node counts for KVM capacity and schedulability |
 | `cluster-storage` | off | off | Cluster storage capacity and allocation |
+| `vmi-health` | on | on | VirtualMachineInstance runtime health alerts for persistent abnormal states |
 | `vm-status` | on | off | VirtualMachine status, resources, and lifecycle timestamps |
 | `vm-snapshot` | off | off | VolumeSnapshot restore sizes and PVC labels |
 | `vmi-status` | on | off | VirtualMachineInstance status, vNICs, and launcher overhead |

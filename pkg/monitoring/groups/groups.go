@@ -37,6 +37,7 @@ const (
 	ClusterNodes   Name = "cluster-nodes"
 	ClusterStorage Name = "cluster-storage"
 
+	VMIHealth    Name = "vmi-health"
 	VMStatus     Name = "vm-status"
 	VMSnapshot   Name = "vm-snapshot"
 	VMIStatus    Name = "vmi-status"
@@ -116,6 +117,12 @@ var All = []Group{
 		Description: "Cluster storage capacity and allocation",
 	},
 
+	{
+		Name:         VMIHealth,
+		Description:  "VirtualMachineInstance runtime health alerts for persistent abnormal states",
+		Default:      true,
+		RulesDefault: true,
+	},
 	{
 		Name:        VMStatus,
 		Description: "VirtualMachine status, resources, and lifecycle timestamps",

@@ -140,8 +140,8 @@ the controller at startup.
 Resolution is logged once on startup:
 
 ```
-groups enabled  virt-api, virt-controller, virt-handler, virt-operator, cluster-nodes, cluster-storage, vm-status, vm-snapshot, vmi-status, vmi-migration, vmi-cpu, vmi-memory, vmi-network, vmi-storage, vmi-vcpu, vmi-dirty-rate, vmi-gpu, vmi-interfaces, guest-agent, guest-filesystem, guest-os, guest-drivers, inventory, deprecated
-selection resolved  metrics=88 recordingRules=66 alerts=35
+groups enabled  virt-api, virt-controller, virt-handler, virt-operator, cluster-nodes, cluster-storage, vmi-health, vm-status, vm-snapshot, vmi-status, vmi-migration, vmi-cpu, vmi-memory, vmi-network, vmi-storage, vmi-vcpu, vmi-dirty-rate, vmi-gpu, vmi-interfaces, guest-agent, guest-filesystem, guest-os, guest-drivers, inventory, deprecated
+selection resolved  metrics=89 recordingRules=66 alerts=35
 ```
 
 #### Replacing KubeVirt's monitoring

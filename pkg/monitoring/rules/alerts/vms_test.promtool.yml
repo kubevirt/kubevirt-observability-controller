@@ -1316,3 +1316,132 @@ tests:
     - eval_time: 30m
       alertname: VirtualMachineSnapshotFailed
       exp_alerts: []
+
+  # VirtualMachineInstancePausedPersistent: fires after 5 minutes for a non-user pause reason.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmi_condition_info{namespace="test-ns", name="vm-paused-io", condition="Paused", status="true", reason="PausedIOError"}
+      values: 1x6
+    alert_rule_test:
+    - eval_time: 4m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts: []
+    - eval_time: 5m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts:
+      - exp_annotations:
+          summary: Virtual machine has been paused for more than 5 minutes
+          description: "Virtual machine vm-paused-io in namespace test-ns has been paused\
+            \ for more than 5 minutes. Current reason: PausedIOError"
+          runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineInstancePausedPersistent
+        exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
+          severity: critical
+          operator_health_impact: none
+          kubernetes_operator_part_of: kubevirt
+          kubernetes_operator_component: kubevirt
+          name: vm-paused-io
+          vm: vm-paused-io
+          namespace: test-ns
+
+  # VirtualMachineInstancePausedPersistent: does not fire when paused by the user.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmi_condition_info{namespace="test-ns", name="vm-paused-user", condition="Paused", status="true", reason="PausedByUser"}
+      values: 1x10
+    alert_rule_test:
+    - eval_time: 10m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts: []
+
+  # VirtualMachineInstancePausedPersistent: timer does not reset when reason changes mid-pause.
+  # 2 minutes with migration reason + 3 minutes with I/O reason = 5 minutes total -> alert fires.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmi_condition_info{namespace="test-ns", name="vm-reason-change", condition="Paused", status="true", reason="PausedByMigrationMonitor"}
+      values: 1x2 stale
+    - series: kubevirt_vmi_condition_info{namespace="test-ns", name="vm-reason-change", condition="Paused", status="true", reason="PausedIOError"}
+      values: _x2 1x3
+    alert_rule_test:
+    - eval_time: 4m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts: []
+    - eval_time: 5m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts:
+      - exp_annotations:
+          summary: Virtual machine has been paused for more than 5 minutes
+          description: "Virtual machine vm-reason-change in namespace test-ns has been paused\
+            \ for more than 5 minutes. Current reason: PausedIOError"
+          runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineInstancePausedPersistent
+        exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
+          severity: critical
+          operator_health_impact: none
+          kubernetes_operator_part_of: kubevirt
+          kubernetes_operator_component: kubevirt
+          name: vm-reason-change
+          vm: vm-reason-change
+          namespace: test-ns
+
+  # ---------------------------------------------------------------------------
+  # VirtualMachineInstancePausedPersistent
+  # ---------------------------------------------------------------------------
+
+  # VirtualMachineInstancePausedPersistent: two exporter replicas (instance labels differ)
+  # must not duplicate the reason in the description.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmi_condition_info{namespace="test-ns", name="vm-multi-replica", condition="Paused", status="true", reason="PausedIOError", instance="replica-1"}
+      values: 1x6
+    - series: kubevirt_vmi_condition_info{namespace="test-ns", name="vm-multi-replica", condition="Paused", status="true", reason="PausedIOError", instance="replica-2"}
+      values: 1x6
+    alert_rule_test:
+    - eval_time: 5m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts:
+      - exp_annotations:
+          summary: Virtual machine has been paused for more than 5 minutes
+          description: "Virtual machine vm-multi-replica in namespace test-ns has been paused\
+            \ for more than 5 minutes. Current reason: PausedIOError"
+          runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineInstancePausedPersistent
+        exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
+          severity: critical
+          operator_health_impact: none
+          kubernetes_operator_part_of: kubevirt
+          kubernetes_operator_component: kubevirt
+          name: vm-multi-replica
+          vm: vm-multi-replica
+          namespace: test-ns
+
+  # VirtualMachineInstancePausedPersistent: resolves when VM is unpaused.
+  - interval: 1m
+    input_series:
+    - series: kubevirt_vmi_condition_info{namespace="test-ns", name="vm-unpaused", condition="Paused", status="true", reason="PausedIOError"}
+      values: 1x6 stale
+    alert_rule_test:
+    - eval_time: 5m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts:
+      - exp_annotations:
+          summary: Virtual machine has been paused for more than 5 minutes
+          description: "Virtual machine vm-unpaused in namespace test-ns has been paused\
+            \ for more than 5 minutes. Current reason: PausedIOError"
+          runbook_url: https://kubevirt.io/monitoring/runbooks/VirtualMachineInstancePausedPersistent
+        exp_labels:
+          openshift_io_alert_rule_component: openshift-virtualization-virtual-machine
+          openshift_io_alert_rule_layer: namespace
+          severity: critical
+          operator_health_impact: none
+          kubernetes_operator_part_of: kubevirt
+          kubernetes_operator_component: kubevirt
+          name: vm-unpaused
+          vm: vm-unpaused
+          namespace: test-ns
+    - eval_time: 7m
+      alertname: VirtualMachineInstancePausedPersistent
+      exp_alerts: []

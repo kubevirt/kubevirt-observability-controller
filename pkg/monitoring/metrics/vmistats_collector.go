@@ -52,6 +52,7 @@ var (
 			vmiGuestOSInfo,
 			vmiGuestInterfaceInfo,
 			vmiGuestAgentConnected,
+			vmiConditionInfo,
 		},
 		CollectCallback: vmiStatsCollectorCallback,
 	}
@@ -171,6 +172,16 @@ var (
 		},
 		[]string{"node", "namespace", "name"},
 	)
+
+	vmiConditionInfo = operatormetrics.NewGaugeVec(
+		operatormetrics.MetricOpts{
+			Name:        "kubevirt_vmi_condition_info",
+			ExtraFields: groups.Tag(groups.VMIHealth),
+			Help: "Status of a VirtualMachineInstance condition, " +
+				"including the reason for the condition. Value is always 1.",
+		},
+		[]string{"namespace", "name", "condition", "status", "reason"},
+	)
 )
 
 func vmiStatsCollectorCallback() []operatormetrics.CollectorResult {
@@ -206,6 +217,7 @@ func ReportVMIsStats(
 		crs = append(crs, collectVMIGuestOSInfo(vmi)...)
 		crs = append(crs, collectVMIGuestInterfaces(vmi)...)
 		crs = append(crs, collectVMIGuestAgentConnected(vmi))
+		crs = append(crs, collectVMIPausedCondition(vmi)...)
 	}
 
 	return crs
@@ -450,6 +462,43 @@ func collectVMIGuestAgentConnected(
 		Labels: []string{vmi.Status.NodeName, vmi.Namespace, vmi.Name},
 		Value:  inventory.BoolGaugeValue(isGuestAgentConnected(vmi)),
 	}
+}
+
+var knownPauseReasons = map[string]bool{
+	"PausedByUser":             true,
+	"PausedIOError":            true,
+	"PausedByMigrationMonitor": true,
+}
+
+func normalizePauseReason(reason string) string {
+	if reason == "" {
+		return "Unknown"
+	}
+	if knownPauseReasons[reason] {
+		return reason
+	}
+	return "Other"
+}
+
+func collectVMIPausedCondition(
+	vmi *k6tv1.VirtualMachineInstance,
+) []operatormetrics.CollectorResult {
+	for _, condition := range vmi.Status.Conditions {
+		if condition.Type != k6tv1.VirtualMachineInstancePaused {
+			continue
+		}
+		return []operatormetrics.CollectorResult{{
+			Metric: vmiConditionInfo,
+			Labels: []string{
+				vmi.Namespace, vmi.Name,
+				"Paused",
+				strings.ToLower(string(condition.Status)),
+				normalizePauseReason(condition.Reason),
+			},
+			Value: 1.0,
+		}}
+	}
+	return nil
 }
 
 // isGuestAgentConnected reports whether the VMI carries the

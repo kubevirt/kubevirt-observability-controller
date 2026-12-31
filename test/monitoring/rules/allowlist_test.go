@@ -129,6 +129,7 @@ var _ = Describe("Group Selection", Ordered, func() {
 			"OutdatedGuestDeviceDrivers",
 			"KubeVirtVMIOrdinalPodInterfaceName",
 			"VirtualMachineSnapshotFailed",
+			"VirtualMachineInstancePausedPersistent",
 		))
 		Expect(rules.RecordingRuleNames(pr)).To(ConsistOf(
 			"vmi:kubevirt_vmi_guest_device_driver_build_number:max",
